@@ -1,0 +1,28 @@
+mainmenu "BluHome Arcade"
+
+source "Kconfig.zephyr"
+
+config ARCADE_HARDWARE_TEST
+    bool "Build the reference hardware diagnostic"
+    default n
+    help
+      Run the existing OLED, GPIO, sound and motion bench tests.
+
+config ARCADE_AB_DEBOUNCE_MS
+    int "A and B button debounce time in milliseconds"
+    range 1 1000
+    default 20
+    help
+      Time a new A or B GPIO level must remain stable before reporting a
+      press or release in the arcade firmware and hardware diagnostic.
+
+config ARCADE_I2C_STACK_SIZE
+    int "OLED and motion worker stack size"
+    range 1536 8192
+    default 2048
+    depends on !ARCADE_HARDWARE_TEST
+
+config ARCADE_DIAGNOSTICS
+    bool "Report arcade timing and stack usage over USB"
+    depends on !ARCADE_HARDWARE_TEST
+    select THREAD_ANALYZER

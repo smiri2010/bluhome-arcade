@@ -1,0 +1,17 @@
+description: BluHome Arcade handheld GPIO wiring
+compatible: "bluhome,handheld"
+
+properties:
+  input-gpios:
+    type: phandle-array
+    required: true
+    description: Up, Down, Left, Right, A, and B buttons in order
+  buzzer-gpios:
+    type: phandle-array
+    required: true
+  red-gpios:
+    type: phandle-array
+    required: true
+  blue-gpios:
+    type: phandle-array
+    required: true

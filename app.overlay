@@ -1,0 +1,60 @@
+#include <zephyr/dt-bindings/pinctrl/esp32c3-pinctrl.h>
+#include <zephyr/dt-bindings/gpio/gpio.h>
+
+/ {
+        chosen {
+                zephyr,console = &usb_serial;
+                zephyr,shell-uart = &usb_serial;
+        };
+
+        arcade_hardware: arcade-hardware {
+                compatible = "bluhome,handheld";
+                input-gpios = <&gpio0 20 (GPIO_ACTIVE_LOW | GPIO_PULL_UP)>,
+                              <&gpio0 7 (GPIO_ACTIVE_LOW | GPIO_PULL_UP)>,
+                              <&gpio0 10 (GPIO_ACTIVE_LOW | GPIO_PULL_UP)>,
+                              <&gpio0 4 (GPIO_ACTIVE_LOW | GPIO_PULL_UP)>,
+                              <&gpio0 1 (GPIO_ACTIVE_LOW | GPIO_PULL_UP)>,
+                              <&gpio0 8 (GPIO_ACTIVE_LOW | GPIO_PULL_UP)>;
+                buzzer-gpios = <&gpio0 21 GPIO_ACTIVE_HIGH>;
+                red-gpios = <&gpio0 0 GPIO_ACTIVE_LOW>;
+                blue-gpios = <&gpio0 3 GPIO_ACTIVE_LOW>;
+        };
+};
+
+&uart0 {
+        status = "disabled";
+};
+
+&usb_serial {
+        status = "okay";
+};
+
+&spi2 {
+        status = "disabled";
+};
+
+&pinctrl {
+        handheld_i2c_default: handheld_i2c_default {
+                group1 {
+                        pinmux = <I2C0_SDA_GPIO6>, <I2C0_SCL_GPIO5>;
+                        bias-pull-up;
+                        drive-open-drain;
+                        output-high;
+                };
+        };
+};
+
+&i2c0 {
+        status = "okay";
+        clock-frequency = <100000>;
+        pinctrl-0 = <&handheld_i2c_default>;
+        pinctrl-names = "default";
+
+        arcade_oled: oled@3c {
+                reg = <0x3c>;
+        };
+
+        arcade_mpu: motion@68 {
+                reg = <0x68>;
+        };
+};

@@ -1,0 +1,326 @@
+<section id="bluhome-oled-review" aria-label="BluHome Arcade OLED screen mockups">
+  <style>
+    #bluhome-oled-review {
+      color-scheme: light dark;
+      --oled-off: #071115;
+      --oled-on: #d8f7ff;
+      --oled-caption: light-dark(#243338, #dbe9ed);
+    }
+    #bluhome-oled-review .oled-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(100%, 200px), 1fr));
+      gap: 1.25rem 0.85rem;
+    }
+    #bluhome-oled-review figure { margin: 0; min-width: 0; }
+    #bluhome-oled-review canvas {
+      display: block;
+      inline-size: 100%;
+      block-size: auto;
+      aspect-ratio: 2 / 1;
+      image-rendering: pixelated;
+      background: var(--oled-off);
+    }
+    #bluhome-oled-review figcaption {
+      color: var(--oled-caption);
+      margin-block-start: 0.35rem;
+    }
+    #bluhome-oled-review details { margin-block-start: 1.25rem; }
+    #bluhome-oled-review summary { margin-block-end: 0.8rem; }
+  </style>
+  <div class="oled-grid">
+    <figure><canvas width="128" height="64" data-screen="boot" role="img" aria-label="BluHome Arcade startup with a pixel arcade cabinet and loading bar"></canvas><figcaption>Startup</figcaption></figure>
+    <figure><canvas width="128" height="64" data-screen="library" role="img" aria-label="Game carousel focused on Circuit Snake, with neighboring game icons and its record"></canvas><figcaption>Game library</figcaption></figure>
+    <figure><canvas width="128" height="64" data-screen="snake" role="img" aria-label="A growing snake curves through the arena toward food. The HUD shows score and best score."></canvas><figcaption>Circuit Snake</figcaption></figure>
+    <figure><canvas width="128" height="64" data-screen="orbital" role="img" aria-label="Two formations of drones descend toward a player ship with three lives, with outgoing and incoming shots."></canvas><figcaption>Orbital Guard</figcaption></figure>
+    <figure><canvas width="128" height="64" data-screen="stack" role="img" aria-label="The falling piece and a filled stack occupy the left well. The next piece, score, lines and level sit on the right."></canvas><figcaption>Stack Shift</figcaption></figure>
+    <figure><canvas width="128" height="64" data-screen="rebound" role="img" aria-label="A small ball moves between a paddle and three staggered rows of breakable bricks."></canvas><figcaption>Rebound</figcaption></figure>
+    <figure><canvas width="128" height="64" data-screen="wing" role="img" aria-label="A small white courier flies between an upper gate and a lower gate."></canvas><figcaption>Wing Relay</figcaption></figure>
+    <figure><canvas width="128" height="64" data-screen="maze" role="img" aria-label="A ball rolls over a maze with dotted traps and a finish flag. The heading displays elapsed time."></canvas><figcaption>Tilt Maze</figcaption></figure>
+    <figure><canvas width="128" height="64" data-screen="road" role="img" aria-label="A player car approaches two traffic cars and a cone on a three-lane road."></canvas><figcaption>Night Circuit</figcaption></figure>
+    <figure><canvas width="128" height="64" data-screen="runner" role="img" aria-label="A runner jumps toward a two-pronged ground hazard. A flying obstacle approaches farther ahead."></canvas><figcaption>Ridge Runner</figcaption></figure>
+    <figure><canvas width="128" height="64" data-screen="rally" role="img" aria-label="Two paddles and a ball on a court. The player leads four to three in a first-to-seven match."></canvas><figcaption>Vector Rally</figcaption></figure>
+    <figure><canvas width="128" height="64" data-screen="echo" role="img" aria-label="The second of three cues lights the up arrow during a memory round."></canvas><figcaption>Arrow Echo</figcaption></figure>
+  </div>
+  <details>
+    <summary>Preview, instructions, pause, results, records and settings</summary>
+    <div class="oled-grid">
+      <figure><canvas width="128" height="64" data-screen="preview" role="img" aria-label="Selected game preview with a miniature Snake arena, BACK on the left and ACTION for instructions on the right"></canvas><figcaption>Selected game preview</figcaption></figure>
+      <figure><canvas width="128" height="64" data-screen="instructions" role="img" aria-label="Circuit Snake instructions showing D-pad controls and the play and back actions"></canvas><figcaption>Instructions</figcaption></figure>
+      <figure><canvas width="128" height="64" data-screen="pause" role="img" aria-label="A paused Snake scene with a centered Resume, Restart and Quit menu"></canvas><figcaption>Pause</figcaption></figure>
+      <figure><canvas width="128" height="64" data-screen="result" role="img" aria-label="A run result with a new best score and replay and library actions"></canvas><figcaption>Game over and record</figcaption></figure>
+      <figure><canvas width="128" height="64" data-screen="records" role="img" aria-label="Record list showing Circuit Snake, Orbital Guard and Stack Shift"></canvas><figcaption>High scores</figcaption></figure>
+      <figure><canvas width="128" height="64" data-screen="settings" role="img" aria-label="Settings with sound on, normal difficulty, racing tilt off and motion calibration"></canvas><figcaption>Settings</figcaption></figure>
+    </div>
+  </details>
+  <script>
+    (() => {
+      const root = document.getElementById("bluhome-oled-review");
+      const ink = getComputedStyle(root);
+      const off = ink.getPropertyValue("--oled-off").trim();
+      const on = ink.getPropertyValue("--oled-on").trim();
+      const font = {
+        A:[2,5,7,5,5], B:[6,5,6,5,6], C:[3,4,4,4,3], D:[6,5,5,5,6],
+        E:[7,4,6,4,7], F:[7,4,6,4,4], G:[3,4,5,5,3], H:[5,5,7,5,5],
+        I:[7,2,2,2,7], J:[1,1,1,5,2], K:[5,5,6,5,5], L:[4,4,4,4,7],
+        M:[5,7,7,5,5], N:[5,7,7,7,5], O:[2,5,5,5,2], P:[6,5,6,4,4],
+        Q:[2,5,5,3,1], R:[6,5,6,5,5], S:[3,4,2,1,6], T:[7,2,2,2,2],
+        U:[5,5,5,5,7], V:[5,5,5,5,2], W:[5,5,7,7,5], X:[5,5,2,5,5],
+        Y:[5,5,2,2,2], Z:[7,1,2,4,7], 0:[7,5,5,5,7], 1:[2,6,2,2,7],
+        2:[6,1,7,4,7], 3:[6,1,3,1,6], 4:[5,5,7,1,1], 5:[7,4,6,1,6],
+        6:[3,4,7,5,7], 7:[7,1,2,2,2], 8:[7,5,7,5,7], 9:[7,5,7,1,6],
+        "-":[0,0,7,0,0], "/":[1,1,2,4,4], ".":[0,0,0,0,2], ":":[0,2,0,2,0],
+        "+":[0,2,7,2,0], ">":[4,2,1,2,4], "<":[1,2,4,2,1]
+      };
+      const sprites = {
+        cabinet:["011111110","110000011","101010101","101111101","110000011","100101001","111111111","100000001","110000011"],
+        snake:["111111111","100000101","101100111","101100000","100000000","111111100","000000100","000000111"],
+        ship:["000010000","000111000","000101000","010111010","111111111","110111011","100010001"],
+        drone:["001000100","000101000","011111110","110101011","111111111","101000101","000101000"],
+        drone2:["000111000","011111110","111010111","101111101","011111110","001000100"],
+        wing:["000010000","000111100","100110110","111111111","011111100","000110000"],
+        car:["0011100","0111110","0100010","1111111","1101011","0101010","1111111","1100011","0011100"],
+        cone:["00100","00100","01110","01010","11111"],
+        runner:["000001110","000011011","000111110","100111100","111111000","011111010","001111100","001000010","001100000"],
+        flier:["000000100","100001111","110011110","011111100","001110000"],
+        flag:["111110","101100","111110","100000","100000","111000"],
+        heart:["01010","11111","11111","01110","00100"],
+        up:["0001000","0011100","0111110","1101011","0001000","0001000","0001000"],
+        right:["0001000","0001100","0000110","1111111","0000110","0001100","0001000"],
+        down:["0001000","0001000","0001000","1101011","0111110","0011100","0001000"],
+        left:["0001000","0011000","0110000","1111111","0110000","0011000","0001000"],
+        tile:["001100","001100","111100","111100","001100","001100"],
+        paddle:["111111111","111111111","000000000","001110000","001010000","001110000","000000000","001111100"],
+        maze:["111111111","100000001","101111101","101000101","101010101","101010101","101110101","100000001","111111111"],
+        rally:["100010001","100010001","100000001","100100000","100010001","000010001","100000001","100010001"]
+      };
+
+      function painter(canvas) {
+        const ctx = canvas.getContext("2d", {alpha: false});
+        function rect(x, y, w, h, lit = true) {
+          ctx.fillStyle = lit ? on : off;
+          ctx.fillRect(x, y, w, h);
+        }
+        function frame(x, y, w, h) {
+          rect(x,y,w,1); rect(x,y+h-1,w,1);
+          rect(x,y+1,1,h-2); rect(x+w-1,y+1,1,h-2);
+        }
+        function label(value, x, y, scale = 1, align = "left", lit = true) {
+          const letters = String(value);
+          const width = (letters.length * 4 - 1) * scale;
+          const start = x - (align === "right" ? width : align === "center" ? Math.floor(width / 2) : 0);
+          for (let i = 0; i < letters.length; i++) {
+            (font[letters[i]] || []).forEach((bits, row) => {
+              for (let col = 0; col < 3; col++) {
+                if (bits & (4 >> col)) rect(start+(i*4+col)*scale,y+row*scale,scale,scale,lit);
+              }
+            });
+          }
+        }
+        function sprite(name, x, y, scale = 1, lit = true) {
+          sprites[name].forEach((pixels, row) => {
+            for (let col = 0; col < pixels.length; col++) {
+              if (pixels[col] === "1") rect(x+col*scale,y+row*scale,scale,scale,lit);
+            }
+          });
+        }
+        function heading(left, right) {
+          label(left,3,2);
+          if (right) label(right,124,2,1,"right");
+          rect(0,9,128,1);
+        }
+        function footer(left, right) {
+          rect(0,54,128,1); label(left,3,57); label(right,124,57,1,"right");
+        }
+        function dots(x, y, w, h, pitch) {
+          for (let row = 0; row < h; row += pitch) {
+            for (let col = 0; col < w; col += pitch) rect(x+col,y+row,1,1);
+          }
+        }
+        function bar(value, x, y, w, h) {
+          rect(x,y,w,h); label(value,x+3,y+2,1,"left",false);
+        }
+        rect(0,0,128,64,false);
+        return {rect, frame, label, sprite, heading, footer, dots, bar};
+      }
+
+      function snakeScene({rect,frame,heading}) {
+        heading("SCORE 024","BEST 046");
+        frame(1,12,126,51);
+        const body = [[6,7],[7,7],[8,7],[9,7],[10,7],[11,7],[12,7],[12,6],[12,5],[12,4],[13,4],[14,4],[15,4]];
+        body.forEach(([x,y]) => rect(4+x*4,14+y*4,4,4));
+        rect(66,31,1,1,false); rect(66,33,1,1,false);
+        rect(94,39,3,1); rect(95,38,1,3);
+      }
+
+      const screens = {
+        boot({rect,label,sprite}) {
+          sprite("cabinet",55,4,2);
+          label("BLUHOME",64,28,2,"center");
+          label("ARCADE",64,41,2,"center");
+          rect(33,56,62,1); rect(35,55,45,3);
+        },
+        library({rect,frame,label,sprite,heading,footer}) {
+          heading("BLUHOME ARCADE","GAMES");
+          frame(15,17,25,20); frame(49,14,30,25); frame(88,17,25,20);
+          sprite("rally",23,23); sprite("ship",96,23);
+          rect(52,17,24,19); sprite("snake",55,19,2,false);
+          label("<",5,24); label(">",120,24);
+          label("CIRCUIT SNAKE",64,42,1,"center");
+          label("BEST 046",64,48,1,"center");
+          footer("UP DOWN TAB","ACTION PREVIEW");
+        },
+        snake: snakeScene,
+        orbital({rect,label,sprite,heading}) {
+          heading("SCORE 0380","WAVE 2");
+          for (let col = 0; col < 7; col++) {
+            sprite("drone",10+col*16,15);
+            if (col !== 2) sprite("drone2",7+col*16,25);
+          }
+          [[8,34],[32,12],[81,37],[111,35],[125,14],[20,47]].forEach(([x,y]) => rect(x,y,1,1));
+          rect(43,36,1,5); rect(85,41,1,4); rect(67,44,1,5);
+          sprite("ship",63,51);
+          rect(0,59,128,1);
+          for (let i = 0; i < 3; i++) sprite("heart",3+i*7,52);
+          label("ACTION FIRE",124,52,1,"right");
+        },
+        stack({rect,frame,label,heading}) {
+          heading("STACK SHIFT","LV 03");
+          const cell = (x,y) => rect(7+x*3,13+y*3,2,2);
+          frame(5,11,34,52);
+          const rows = ["1000000000","1110000100","1100101100","1110101110","1111110111","1111111011"];
+          rows.forEach((row,i) => [...row].forEach((bit,x) => { if (bit === "1") cell(x,10+i); }));
+          [[4,4],[5,4],[6,4],[5,5]].forEach(([x,y]) => cell(x,y));
+          label("NEXT",51,14);
+          frame(50,21,22,15);
+          [[0,0],[0,1],[1,1],[2,1]].forEach(([x,y]) => rect(55+x*4,24+y*4,3,3));
+          label("SCORE",84,14); label("1340",84,23,2);
+          rect(50,42,73,1);
+          label("LINES",51,48); label("08",119,48,1,"right");
+          label("ACTION ROTATE",124,57,1,"right");
+        },
+        rebound({rect,frame,heading}) {
+          heading("SCORE 160","LIVES 2");
+          frame(1,12,126,50);
+          for (let row = 0; row < 3; row++) {
+            for (let col = 0; col < 7; col++) {
+              if ((row === 1 && col === 3) || (row === 2 && col > 1 && col < 5)) continue;
+              const x = 6 + col*17;
+              const y = 16 + row*7;
+              if (row === 0 && col % 2 === 0) frame(x,y,14,5);
+              else rect(x,y,14,5);
+            }
+          }
+          rect(68,42,2,2); rect(64,45,1,1); rect(61,48,1,1);
+          rect(48,56,24,3); rect(52,56,16,1,false);
+        },
+        wing({rect,frame,label,sprite,heading}) {
+          heading("GATES 07","BEST 12");
+          const gate = (x, upper, lower) => {
+            frame(x,9,15,upper-9); rect(x-1,upper-3,17,3);
+            frame(x,lower,15,59-lower); rect(x-1,lower,17,3);
+            for (let y = 13; y < upper-4; y += 3) rect(x+4,y,1,1);
+            for (let y = lower+5; y < 58; y += 3) rect(x+4,y,1,1);
+          };
+          gate(66,24,43); gate(108,31,50);
+          sprite("wing",34,31); rect(29,34,3,1); rect(26,37,4,1);
+          rect(1,59,126,1);
+          label("ACTION FLAP",64,51,1,"right");
+        },
+        maze({rect,frame,sprite,heading}) {
+          heading("MAZE 02","00:21");
+          frame(2,12,124,51);
+          [[15,12,2,35],[15,45,22,2],[36,23,2,24],[36,22,23,2],[58,22,2,30],
+           [58,51,25,2],[82,31,2,22],[82,30,25,2],[106,30,2,20],[106,49,20,2],
+           [26,12,2,17],[47,34,2,29],[69,12,2,28],[94,41,2,22]].forEach(a => rect(...a));
+          [[24,52],[55,16],[100,39]].forEach(([x,y]) => {
+            rect(x,y,1,1); rect(x+4,y,1,1); rect(x+2,y+2,1,1);
+            rect(x,y+4,1,1); rect(x+4,y+4,1,1);
+          });
+          rect(8,21,3,5); rect(7,22,5,3);
+          sprite("flag",115,16);
+        },
+        road({rect,label,sprite,heading}) {
+          heading("DIST 418 M","TILT ON");
+          rect(27,10,1,54); rect(100,10,1,54);
+          for (let y = 12; y < 60; y += 9) {
+            rect(24,y,2,3); rect(102,y,2,3); rect(52,y,1,4); rect(76,y,1,4);
+          }
+          sprite("car",36,20); sprite("car",84,32); sprite("cone",62,23);
+          sprite("car",60,45,1); rect(60,55,7,1);
+          label("SPD",10,36,1,"center"); label("76",10,44,1,"center");
+        },
+        runner({rect,sprite,heading}) {
+          heading("DIST 192","BEST 284");
+          for (const x of [14,37,78,108]) { rect(x,18,12,1); rect(x+3,16,5,1); }
+          sprite("runner",29,35,1);
+          sprite("flier",99,32);
+          rect(64,47,2,10); rect(61,50,3,2); rect(66,48,3,2); rect(72,51,2,6);
+          rect(0,57,128,1);
+          for (let x = 4; x < 125; x += 13) rect(x,60+(x%2),4,1);
+        },
+        rally({rect,label,heading}) {
+          heading("YOU   4","CPU   3");
+          rect(1,12,126,1); rect(1,61,126,1);
+          for (let y = 15; y < 54; y += 5) rect(63,y,1,2);
+          rect(7,34,2,14); rect(118,20,2,14);
+          rect(81,34,3,3); rect(76,37,1,1); rect(72,39,1,1);
+          label("TO 7",64,55,1,"center");
+        },
+        echo({rect,frame,label,sprite,heading}) {
+          heading("ROUND 03","SCORE 0160");
+          label("WATCH",64,14,1,"center");
+          frame(55,21,18,16); frame(34,36,18,16); frame(76,36,18,16); frame(55,43,18,16);
+          rect(57,23,14,12); sprite("up",61,25,1,false);
+          sprite("left",39,40); sprite("right",82,40); sprite("down",61,47);
+          frame(105,23,17,23); label("2/3",113,32,1,"center");
+        },
+        preview({rect,frame,label,heading,footer}) {
+          heading("CIRCUIT SNAKE","NORMAL");
+          frame(30,14,68,36);
+          rect(43,36,25,3); rect(65,27,3,11); rect(65,27,13,3); rect(84,34,2,2);
+          footer("BACK","ACTION CONTROLS");
+        },
+        instructions({label,sprite,heading,footer}) {
+          heading("HOW TO PLAY","CIRCUIT SNAKE");
+          sprite("snake",10,19,2);
+          label("D-PAD  TURN",38,17); label("EAT TO GROW",38,28);
+          label("AVOID WALLS AND TAIL",38,39); label("BACK TO PAUSE",38,47);
+          footer("BACK","ACTION PLAY");
+        },
+        pause(p) {
+          snakeScene(p);
+          p.rect(33,13,62,42,false); p.frame(33,13,62,42);
+          p.label("PAUSED",64,17,1,"center"); p.bar("RESUME",40,25,48,9);
+          p.label("RESTART",43,38); p.label("QUIT",43,49);
+          p.rect(0,54,128,10,false); p.footer("BACK RESUME","ACTION SELECT");
+        },
+        result({rect,label,heading,footer}) {
+          heading("RUN COMPLETE","CIRCUIT SNAKE");
+          label("NEW BEST",64,16,1,"center");
+          label("058",64,26,3,"center");
+          [[31,29],[34,41],[42,26],[83,43],[91,22],[97,35]].forEach(([x,y]) => rect(x,y,2,2));
+          footer("BACK LIBRARY","ACTION REPLAY");
+        },
+        records({label,heading,footer}) {
+          heading("HIGH SCORES","NORMAL");
+          [["CIRCUIT SNAKE","058"],["ORBITAL GUARD","0380"],["STACK SHIFT","1340"]].forEach(([name,value],i) => {
+            label(name,4,16+i*11); label(value,123,16+i*11,1,"right");
+          });
+          footer("BACK","LEFT RIGHT MODE");
+        },
+        settings({bar,label,heading,footer}) {
+          heading("SETTINGS");
+          bar("SOUND",2,12,124,9); label("ON",121,14,1,"right",false);
+          label("DIFFICULTY",5,25); label("NORMAL",121,25,1,"right");
+          label("RACING TILT",5,35); label("OFF",121,35,1,"right");
+          label("CALIBRATE MOTION",5,45);
+          footer("BACK","ACTION CHANGE");
+        }
+      };
+
+      for (const canvas of root.querySelectorAll("canvas[data-screen]")) {
+        screens[canvas.dataset.screen](painter(canvas));
+      }
+    })();
+  </script>
+</section>
